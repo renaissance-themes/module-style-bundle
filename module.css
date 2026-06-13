@@ -1,0 +1,242 @@
+/* Vanilla/blank: Magento_Bundle module CSS (collected into the bundle by
+   Vanilla_ThemeBuild's @vanilla-modules directive).
+   Ported from blank's Magento_Bundle/web/css/source/_module.less (the
+   _email.less is intentionally NOT ported).
+
+   Product type: BUNDLE. This styles the type-specific PDP composition only:
+   the "Customize and Add to Cart" flow (.bundle-actions trigger), the bundle
+   OPTIONS form (.bundle-options-container: each .field.option with its
+   radio/checkbox/select selections + per-selection qty), and the dynamic
+   "Your Customization" summary box (.block-bundle-summary with its price-box
+   and .bundle.items list).
+
+   BOUNDARY: the generic PDP shell, gallery, tabs, buttons, form controls,
+   prices and swatches are already styled (Magento_Catalog module + the lib).
+   We CONSUME the lib here and only place/space the type-specific pieces:
+   - .action.primary / .action.tocart are the lib button-l tier -> place only.
+   - the qty input + option radios/checkboxes/selects are the lib forms
+     component -> lay out only (width/align), never re-skin.
+   - .price-box .price is the lib price component -> size via the --price-*
+     component tokens on the bundle root, never reach into .price.
+
+   blank @var resolution (lib's Magento-derived tokens):
+     @indent__xl 4rem, @indent__l 3rem, @indent__base 2rem, @indent__s 1rem,
+     @indent__xs .5rem  -> --indent-*
+     @secondary__color = @color-gray91 #e8e8e8 -> --color-gray91
+     @font-size__l 1.8rem / @font-weight__bold 700 -> --font-size-l / --font-weight-bold
+     lib-heading(h2) -> --h2-font-size 2.6rem, --heading-font-weight-base 300
+     lib-heading(h3) -> --h3-font-size 1.8rem, --heading-font-weight-base 300
+     @form-field-label__font-weight 700 -> --form-field-label-font-weight
+     @form-field__vertical-indent = @indent__base 2rem
+     @form-field-label-asterisk__color = @color-red10 -> --form-field-label-asterisk-color
+     @screen__m 768px -> @media (--screen-m)
+   The blank desktop two-column (float 57% / 40%, 48% in multi-column shells)
+   is reproduced with the PDP shell's grid idiom (minmax(0, Xfr) tracks +
+   min-width: 0), no floats. blank's clear:both / clear:left (only meaningful
+   alongside floats) are dropped. */
+@layer product {
+
+  /* The "Customize and Add to Cart" trigger button. blank: abs-box-tocart
+     (margin: 10px 0) and the inner .action.primary is the lib button-l tier.
+     We only space it; the button skin/size is the lib's. */
+  .catalog-product-view .bundle-actions {
+    margin: var(--indent-s) 0;
+
+    /* "Customize and Add to Cart" is blank's .abs-button-l (large CTA, like the PDP
+       add-to-cart). The lib button is default-size unless the large tier is applied. */
+    & .action.primary {
+      padding: var(--button-padding-l);
+      font-size: var(--button-font-size-l);
+      line-height: var(--button-line-height-l);
+    }
+  }
+
+  /* The options + summary region (revealed by the JS "slide"). blank gives it a
+     generous bottom gap. */
+  .catalog-product-view .bundle-options-container {
+    margin-block-end: var(--indent-xl);
+
+    /* "Bundle items" legend. blank: lib-heading(h2). Desktop drops the indent. */
+    & .legend.title {
+      font-size: var(--h2-font-size);
+      font-weight: var(--heading-font-weight-base);
+      line-height: var(--heading-line-height-base);
+      margin-block: var(--h2-margin-top) var(--heading-margin-bottom-base);
+      margin-inline: 0;
+    }
+
+    /* The add-to-cart form is hidden until the customer opens the customizer
+       (the JS slide toggles it open). */
+    & .product-add-form {
+      display: none;
+    }
+
+    /* Per-selection qty box: the lib forms component owns the control skin; blank
+       only centres it and pins a narrow width (abs-input-qty: 47px, centred). */
+    & .input-text.qty {
+      width: 47px;
+      text-align: center;
+    }
+
+    /* The options list above the summary. */
+    & .product-options-wrapper {
+      margin-block-end: var(--indent-l);
+    }
+
+    /* "Go back to product details" button. */
+    & .action.back {
+      margin-block-end: var(--indent-l);
+    }
+
+    /* The live bundle price. The lib price component renders it; bump its size
+       and weight through the component tokens (blank: @font-size__l / bold), never by
+       restyling .price. */
+    & .price-box {
+      --price-font-size: var(--font-size-l);
+      --price-font-weight: var(--font-weight-bold);
+    }
+
+    /* "Your Customization" summary box. blank: secondary surface (#e8e8e8),
+       border-box, padded. */
+    & .block-bundle-summary {
+      box-sizing: border-box;
+      padding: var(--indent-s) var(--indent-base);
+      background: var(--color-gray91);
+
+      & > .title > strong {
+        display: block;
+        font-size: var(--h2-font-size);
+        font-weight: var(--heading-font-weight-base);
+        line-height: var(--heading-line-height-base);
+        margin-block: var(--h2-margin-top) var(--heading-margin-bottom-base);
+        margin-inline: 0;
+      }
+
+      & .bundle-summary {
+        margin-block-start: var(--indent-l);
+
+        /* Empty until the customer makes a selection. */
+        &.empty {
+          display: none;
+        }
+
+        & > .subtitle {
+          display: block;
+          font-size: var(--h3-font-size);
+          font-weight: var(--heading-font-weight-base);
+          line-height: var(--heading-line-height-base);
+          margin-block: var(--h3-margin-top) var(--h3-margin-bottom);
+          margin-inline: 0;
+        }
+      }
+
+      /* The chosen-selections list (reset, spaced rows). */
+      & .bundle.items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        & > li {
+          margin-block-end: var(--indent-s);
+        }
+      }
+
+      /* The summary's own add-to-cart cluster. The .action.primary is the lib
+         button-l tier -> we only space the .actions wrapper. */
+      & .box-tocart {
+        & .actions {
+          display: inline-flex;
+          margin-block-end: var(--indent-s);
+        }
+      }
+
+      /* "Add to Wish List" / "Add to Compare" under the summary button. The
+         glyph links are the lib addto-product (button-s) -> place only, top
+         aligned, with a small gap between them. */
+      & .product-addto-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--indent-xs);
+
+        & > .action {
+          vertical-align: top;
+        }
+      }
+    }
+
+    /* A "None"/selection row's nested per-item qty: its inline label and the
+       top gap blank gives the qty field. */
+    & .nested {
+      & .field.qty {
+        margin-block-start: var(--form-field-vertical-indent);
+
+        & .label {
+          display: inline-block;
+          margin-block: 0 var(--indent-xs);
+          margin-inline: 0;
+          font-weight: var(--form-field-label-font-weight);
+        }
+      }
+    }
+
+    /* "* Required Fields" note. */
+    & p.required {
+      color: var(--form-field-label-asterisk-color);
+    }
+  }
+
+  /* ===== Desktop (>= @screen__m, 768px) =============================
+     blank floats the options 57% / summary 40% side by side (48% each inside a
+     multi-column page shell). Reproduce with the PDP shell's grid idiom (see
+     Magento_Catalog module.desktop.css): minmax(0, Xfr) tracks + min-width: 0
+     so long content can't blow the ratio out. */
+  @media (--screen-m) {
+    /* the two columns (.bundle-options-wrapper + .block-bundle-summary) are
+       SIBLINGS inside the classless <form> (container > .product-add-form >
+       form > ...). blank's floats worked from any depth; the grid must sit
+       on their ACTUAL parent - on the container it has one child and the
+       columns silently stack full-height (caught by the pixel suite). */
+    .catalog-product-view .bundle-options-container form {
+      display: grid;
+      /* blank: options 57% + summary 40% = a 3% gutter */
+      grid-template-columns: minmax(0, 57fr) minmax(0, 40fr);
+      column-gap: 3%;
+      align-items: start;
+
+      /* blank abs-reset-left-margin-desktop on the legend. */
+      & .legend.title {
+        margin-inline-start: 0;
+      }
+
+      & > .bundle-options-wrapper {
+        min-width: 0;
+
+        /* blank's 57% also hits the NESTED .product-options-wrapper (the
+           selector pairs both wrappers but the live markup nests them), so
+           blank renders the options fieldset at 57% of the left column.
+           Reproduce that result for strict parity. */
+        & .product-options-wrapper {
+          width: 57%; /* blank .bundle-options-container .product-options-wrapper */
+        }
+      }
+
+      & > .block-bundle-summary {
+        min-width: 0;
+        /* blank .bundle-options-container .block-bundle-summary: the sticky
+           widget (inited on the summary with container .product-add-form)
+           drives an inline `top`; a non-static position is what makes the
+           summary track on scroll, and mage/sticky no-ops on static. */
+        position: relative;
+      }
+    }
+
+    /* Inside a 2-/3-column page shell the side columns are narrower, so the two
+       bundle columns share the room evenly (blank: 48% each, a 4% gutter).
+       Page-layout and product-type classes both sit on <body>, so they chain
+       (the descendant form never matched). */
+    .catalog-product-view:is(.page-layout-2columns-left, .page-layout-2columns-right, .page-layout-3columns) .bundle-options-container form {
+      grid-template-columns: repeat(2, minmax(0, 48fr));
+      column-gap: 4%;
+    }
+  }
+}
